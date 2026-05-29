@@ -229,6 +229,7 @@ def format_transcript(
     recording_datetime: str | None,
     owner_timezone: str | None,
     download_link: str | None,
+    form_link: str | None,
 ) -> tuple[str, str]:
     """Format a transcription into readable content with a title.
 
@@ -246,6 +247,7 @@ def format_transcript(
         recording_datetime=recording_datetime,
         owner_timezone=owner_timezone,
         download_link=download_link,
+        form_link=form_link,
     )
 
 
@@ -331,8 +333,11 @@ def process_audio_transcribe_summarize_v2(
         return
 
     # Assign speakers and rewrite transcription/diarization output
-    if settings.is_resolve_speaker_identities_enabled and (
-        metadata_filename is not None
+    form_link = None
+    if (
+        settings.is_resolve_speaker_identities_enabled
+        and (metadata_filename is not None)
+        and (analytics.is_feature_enabled("metadata-collector", distinct_id=owner_id))
     ):
         transcription = resolve_speaker_identities_and_apply_to(
             transcription,
@@ -341,6 +346,8 @@ def process_audio_transcribe_summarize_v2(
             metadata_filename,
             task_id,
         )
+        if settings.transcription_satisfaction_form_base_url:
+            form_link = settings.transcription_satisfaction_form_base_url + room
 
     # Format output
     content, title = format_transcript(
@@ -351,6 +358,7 @@ def process_audio_transcribe_summarize_v2(
         recording_start_at,
         owner_timezone,
         download_link,
+        form_link,
     )
 
     submit_content(content, title, email, sub)
