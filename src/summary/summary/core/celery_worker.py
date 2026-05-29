@@ -337,7 +337,7 @@ def process_audio_transcribe_summarize_v2(
     if (
         settings.is_resolve_speaker_identities_enabled
         and (metadata_filename is not None)
-        and (analytics.is_feature_enabled("metadata-collector", distinct_id=owner_id))
+        # and (analytics.is_feature_enabled("metadata-collector", distinct_id=owner_id))
     ):
         transcription = resolve_speaker_identities_and_apply_to(
             transcription,
@@ -347,7 +347,9 @@ def process_audio_transcribe_summarize_v2(
             task_id,
         )
         if settings.transcription_satisfaction_form_base_url:
-            form_link = settings.transcription_satisfaction_form_base_url + room
+            form_link = (
+                settings.transcription_satisfaction_form_base_url + "?room_id=" + room
+            )
 
     # Format output
     content, title = format_transcript(
