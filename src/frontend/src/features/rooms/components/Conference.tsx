@@ -28,6 +28,7 @@ import { LocalUserChoices } from '@/stores/userChoices'
 import { MediaDeviceErrorAlert } from './MediaDeviceErrorAlert'
 import { usePostHog } from 'posthog-js/react'
 import { useConfig } from '@/api/useConfig'
+import { useUser } from '@/features/auth/api/useUser'
 import { isFireFox } from '@/utils/livekit'
 import { useIsMobile } from '@/utils/useIsMobile'
 import { navigateTo } from '@/navigation/navigateTo'
@@ -45,6 +46,7 @@ export const Conference = ({
 }) => {
   const posthog = usePostHog()
   const { data: apiConfig } = useConfig()
+  const { isLoggedIn } = useUser()
 
   const { userChoices: userConfig } = usePersistentUserChoices() as {
     userChoices: LocalUserChoices
@@ -81,9 +83,10 @@ export const Conference = ({
         roomId: roomId as string,
         username: userConfig.username,
       }).catch((error) => {
-        if (error.statusCode == '404') {
-          createRoom({ slug: roomId, username: userConfig.username })
+        if (error.statusCode === 404 && isLoggedIn) {
+          return createRoom({ slug: roomId, username: userConfig.username })
         }
+        throw error
       }),
     retry: false,
   })
@@ -207,7 +210,15 @@ export const Conference = ({
   }
 
   return (
-    <QueryAware status={isFetchError ? createStatus : fetchStatus}>
+    <QueryAware
+        status={
+          isFetchError
+            ? createStatus === 'idle'
+              ? 'error'
+              : createStatus
+            : fetchStatus
+        }
+      >
       <Screen header={false} footer={false}>
         <LiveKitRoom
           room={room}
