@@ -14,6 +14,11 @@ import { useRoomMetadata } from '../hooks/useRoomMetadata'
 import { RecordingStatusIcon } from './RecordingStatusIcon'
 import { useIsRecording } from '@livekit/components-react'
 import { useScreenReaderAnnounce } from '@/hooks/useScreenReaderAnnounce'
+import { useConfig } from '@/api/useConfig'
+import { useRecordingElapsedTime } from '../hooks/useRecordingElapsedTime'
+import { formatElapsedTime } from '../utils/formatElapsedTime'
+
+const WARNING_THRESHOLD_SECONDS = 3 * 60 // 3 minutes
 
 export const RecordingStateToast = () => {
   const { t } = useTranslation('rooms', {
@@ -52,6 +57,25 @@ export const RecordingStateToast = () => {
 
   const metadata = useRoomMetadata()
   const isRecording = useIsRecording()
+  const { data: apiConfig } = useConfig()
+
+  const elapsedSeconds = useRecordingElapsedTime(
+    isStarted,
+    metadata?.recording_started_at
+  )
+
+  const maxDurationSeconds = apiConfig?.recording?.max_duration != null
+    ? apiConfig.recording.max_duration / 1000
+    : null
+
+  const remainingSeconds = maxDurationSeconds !== null
+    ? Math.max(0, maxDurationSeconds - elapsedSeconds)
+    : null
+
+  const isWarning =
+    isStarted &&
+    remainingSeconds !== null &&
+    remainingSeconds < WARNING_THRESHOLD_SECONDS
 
   const key = useMemo(() => {
     if (!metadata?.recording_status || !metadata?.recording_mode) {
@@ -81,6 +105,18 @@ export const RecordingStateToast = () => {
     }
   }, [announce, key, t])
 
+  // Announce the approaching-limit warning exactly once when the threshold is crossed
+  const hasAnnouncedWarningRef = useRef(false)
+  useEffect(() => {
+    if (isWarning && !hasAnnouncedWarningRef.current) {
+      hasAnnouncedWarningRef.current = true
+      announce(t('warningLimitReaching'))
+    }
+    if (!isWarning) {
+      hasAnnouncedWarningRef.current = false
+    }
+  }, [isWarning, announce, t])
+
   if (!key) return null
 
   const hasScreenRecordingAccessAndActive =
@@ -93,6 +129,7 @@ export const RecordingStateToast = () => {
       <div
         className={css({
           display: 'flex',
+          alignItems: 'center',
           position: 'fixed',
           top: '10px',
           left: '10px',
@@ -104,6 +141,7 @@ export const RecordingStateToast = () => {
           color: 'white',
           borderRadius: '4px',
           gap: '0.5rem',
+          animation: isWarning ? 'blink 1s ease-in-out infinite' : undefined,
         })}
       >
         <RecordingStatusIcon
@@ -145,6 +183,21 @@ export const RecordingStateToast = () => {
           >
             {t(key)}
           </RACButton>
+        )}
+
+        {isStarted && (
+          <span
+            aria-hidden="true"
+            className={css({
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 'sm',
+              fontWeight: '500',
+              letterSpacing: '0.03em',
+              marginLeft: '0.125rem',
+            })}
+          >
+            {formatElapsedTime(elapsedSeconds)}
+          </span>
         )}
       </div>
     </>

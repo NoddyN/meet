@@ -645,6 +645,7 @@
     "any": {
       "started": "Opname bezig"
     },
+    "warningLimitReaching": "Waarschuwing: de opname stopt over minder dan 3 minuten",
     "limitReachedAlert": {
       "title": "Opnamelimiet overschreden",
       "description": "De opname heeft de maximaal toegestane duur{{duration_message}} overschreden. Deze wordt nu automatisch opgeslagen.",

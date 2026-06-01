@@ -645,6 +645,7 @@
     "any": {
       "started": "Enregistrement en cours"
     },
+    "warningLimitReaching": "Attention : l'enregistrement s'arrêtera dans moins de 3 minutes",
     "limitReachedAlert": {
       "title": "Limite d'enregistrement dépassée",
       "description": "L'enregistrement a dépassé la durée maximale autorisée{{duration_message}}. Il va maintenant être automatiquement sauvegardé.",

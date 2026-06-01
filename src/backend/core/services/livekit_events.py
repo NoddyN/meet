@@ -173,7 +173,7 @@ class LiveKitEventsService:
         try:
             room_name = str(recording.room.id)
             utils.update_room_metadata(
-                room_name, {}, ["recording_mode", "recording_status"]
+                room_name, {}, ["recording_mode", "recording_status", "recording_started_at"]
             )
         except utils.MetadataUpdateException as e:
             logger.exception("Failed to update room's metadata: %s", e)

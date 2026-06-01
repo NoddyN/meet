@@ -88,6 +88,10 @@ const config: Config = {
         '50%': { opacity: '0.65' },
         '100%': { opacity: '1' },
       },
+      blink: {
+        '0%, 100%': { opacity: '1' },
+        '50%': { opacity: '0.35' },
+      },
       rotate: {
         '0%': {
           transform: 'rotate(0deg)',

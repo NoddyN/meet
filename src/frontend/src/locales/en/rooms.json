@@ -645,6 +645,7 @@
     "any": {
       "started": "Recording in progress"
     },
+    "warningLimitReaching": "Warning: recording will stop in less than 3 minutes",
     "limitReachedAlert": {
       "title": "Recording limit exceeded",
       "description": "The recording has exceeded the maximum allowed duration{{duration_message}}. It will now be saved automatically.",

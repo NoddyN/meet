@@ -2,6 +2,7 @@
 
 # pylint: disable=no-member
 
+from datetime import datetime, timezone
 from logging import getLogger
 
 from livekit import api
@@ -33,10 +34,13 @@ class RecordingEventsService:
 
         recording_status = status_mapping.get(egress_status)
         if recording_status:
+            metadata = {"recording_status": recording_status}
+            if recording_status == "started":
+                metadata["recording_started_at"] = datetime.now(
+                    timezone.utc
+                ).isoformat()
             try:
-                utils.update_room_metadata(
-                    room_name, {"recording_status": recording_status}
-                )
+                utils.update_room_metadata(room_name, metadata)
             except utils.MetadataUpdateException as e:
                 logger.exception("Failed to update room's metadata: %s", e)
 

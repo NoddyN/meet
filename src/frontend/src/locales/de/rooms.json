@@ -646,6 +646,7 @@
     "any": {
       "started": "Aufzeichnung läuft"
     },
+    "warningLimitReaching": "Achtung: Die Aufnahme wird in weniger als 3 Minuten gestoppt",
     "limitReachedAlert": {
       "title": "Aufzeichnungslimit überschritten",
       "description": "Die Aufzeichnung hat die zulässige Höchstdauer{{duration_message}} überschritten. Sie wird jetzt automatisch gespeichert.",
