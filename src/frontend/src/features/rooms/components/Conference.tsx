@@ -38,10 +38,12 @@ export const Conference = ({
   roomId,
   initialRoomData,
   mode = 'join',
+  isLoggedIn,
 }: {
   roomId: string
   mode?: 'join' | 'create'
   initialRoomData?: ApiRoom
+  isLoggedIn?: boolean
 }) => {
   const posthog = usePostHog()
   const { data: apiConfig } = useConfig()
@@ -81,7 +83,7 @@ export const Conference = ({
         roomId: roomId as string,
         username: userConfig.username,
       }).catch((error) => {
-        if (error.statusCode == '404') {
+        if (error.statusCode == '404' && isLoggedIn) {
           createRoom({ slug: roomId, username: userConfig.username })
         }
       }),

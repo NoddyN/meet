@@ -33,6 +33,7 @@ import { ApiLobbyStatus, type ApiRequestEntry } from '../api/requestEntry'
 import { Spinner } from '@/primitives/Spinner'
 import { ApiAccessLevel } from '../api/ApiRoom'
 import { useLoginHint } from '@/hooks/useLoginHint'
+import { useUser } from '@/features/auth/api/useUser'
 import { openPermissionsDialog } from '@/stores/permissions'
 import { useResolveInitiallyDefaultDeviceId } from '../livekit/hooks/useResolveInitiallyDefaultDeviceId'
 import { isSafari } from '@/utils/livekit'
@@ -309,13 +310,6 @@ export const Join = ({
     enabled: false,
   })
 
-  useEffect(() => {
-    if (isError && error?.statusCode == 404) {
-      // The room component will handle the room creation if the user is authenticated
-      enterRoom()
-    }
-  }, [isError, error, enterRoom])
-
   const handleAccepted = (response: ApiRequestEntry) => {
     queryClient.setQueryData([keys.room, roomId], {
       ...roomData,
@@ -330,10 +324,21 @@ export const Join = ({
     onAccepted: handleAccepted,
   })
 
+  const { isLoggedIn } = useUser()
   const { openLoginHint } = useLoginHint()
 
   const handleSubmit = async () => {
-    const { data } = await refetchRoom()
+    const result = await refetchRoom()
+    const { data } = result
+
+    if (result.isError) {
+      // Room doesn't exist: only authenticated users can create it via Conference
+      if ((result.error as { statusCode?: number })?.statusCode === 404 && isLoggedIn) {
+        enterRoom()
+      }
+      // Anonymous users on 404 stay on the join screen (error state is visible)
+      return
+    }
 
     if (!data?.livekit) {
       // Display a message to inform the user that by logging in, they won't have to wait for room entry approval.
@@ -429,6 +434,19 @@ export const Join = ({
         )
 
       default:
+        if (isError && error?.statusCode == 404 && !isLoggedIn) {
+          return (
+            <VStack alignItems="center" textAlign="center">
+              <H lvl={1} margin={false} centered>
+                {t('roomNotFound.title')}
+              </H>
+              <Text as="p" variant="note">
+                {t('roomNotFound.body')}
+              </Text>
+            </VStack>
+          )
+        }
+
         return (
           <Form
             onSubmit={handleSubmit}

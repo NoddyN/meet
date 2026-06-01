@@ -80,6 +80,10 @@
     "timeoutInvite": {
       "title": "You cannot join this call",
       "body": "No one responded to your request"
+    },
+    "roomNotFound": {
+      "title": "Room not found",
+      "body": "This room does not exist. Please log in to create a new room."
     }
   },
   "leaveRoomPrompt": "This will make you leave the meeting.",

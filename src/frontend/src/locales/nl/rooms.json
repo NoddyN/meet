@@ -80,6 +80,10 @@
     "timeoutInvite": {
       "title": "U kunt niet deelnemen aan dit gesprek",
       "body": "Niemand heeft gereageerd op uw verzoek om deel te nemen aan het gesprek"
+    },
+    "roomNotFound": {
+      "title": "Ruimte niet gevonden",
+      "body": "Deze ruimte bestaat niet. Meld u aan om een nieuwe ruimte te maken."
     }
   },
   "leaveRoomPrompt": "Dat zal u de vergadering doen verlaten.",

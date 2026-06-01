@@ -80,6 +80,10 @@
     "timeoutInvite": {
       "title": "Du kannst diesem Meeting nicht beitreten",
       "body": "Niemand hat auf deine Anfrage reagiert"
+    },
+    "roomNotFound": {
+      "title": "Raum nicht gefunden",
+      "body": "Dieser Raum existiert nicht. Bitte melde dich an, um einen neuen Raum zu erstellen."
     }
   },
   "leaveRoomPrompt": "Hiermit verlässt du das Meeting.",

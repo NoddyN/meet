@@ -80,6 +80,7 @@ const Room = () => {
         initialRoomData={initialRoomData}
         roomId={roomId}
         mode={mode}
+        isLoggedIn={isLoggedIn === true}
       />
     </BaseRoom>
   )
